@@ -1,5 +1,35 @@
 # drizzle-cursor
 
+## v0.7.3
+
+[compare changes](https://github.com/xantiagoma/drizzle-cursor/compare/v0.7.2...v0.7.3)
+
+### ⚠️ Upgrade notes
+
+- Peer range is now `>=0.33.0 <2 || >=1.0.0-0 <2`, so `drizzle-orm@1.0.0-beta.x` / `1.0.0-rc.x` install without
+  peer errors (#37).
+- `cursor.relations.where()` returns `{}` instead of `undefined` on the first page (drizzle `>= 1.0.0-rc.5` throws on
+  `findMany({ where: undefined })`). Its type is now `{ OR?: RelationsWhere[] }`: code that reads `.OR` directly needs
+  `.OR?.`; passing the result to `findMany` is unchanged.
+- Drizzle removed RQB v1 (`db._query`) in the 1.0 RCs. See the README for which version to pin if you still need it.
+
+### 🩹 Fixes
+
+- Update CI to pnpm 9 + node 22, remove local npm publish ([d6fcd6c](https://github.com/xantiagoma/drizzle-cursor/commit/d6fcd6c))
+- Ignore scripts in CI install (better-sqlite3 build fails on node 22) ([be2236f](https://github.com/xantiagoma/drizzle-cursor/commit/be2236f))
+- Suppress browser open on release (--no-open) ([11c44f3](https://github.com/xantiagoma/drizzle-cursor/commit/11c44f3))
+- Skip GitHub Release if already exists ([eb6bbfa](https://github.com/xantiagoma/drizzle-cursor/commit/eb6bbfa))
+- Support drizzle-orm 1.0 release candidates ([#40](https://github.com/xantiagoma/drizzle-cursor/pull/40))
+
+### 🤖 CI
+
+- Publish to npm with trusted publishing (OIDC) ([#39](https://github.com/xantiagoma/drizzle-cursor/pull/39))
+
+### ❤️ Contributors
+
+- Santiago Montoya A. ([@xantiagoma](https://github.com/xantiagoma))
+- Santiago Montoya ([@xantiagoma](https://github.com/xantiagoma))
+
 ## v0.7.2
 
 [compare changes](https://github.com/xantiagoma/drizzle-cursor/compare/v0.7.1...v0.7.2)
