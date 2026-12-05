@@ -31,7 +31,8 @@ npm install drizzle-cursor
 
 ## Compatibility
 
-Peer range: `drizzle-orm >=0.33.0 <2`, including 1.0 prereleases (`1.0.0-beta.x`, `1.0.0-rc.x`).
+Peer range: `drizzle-orm` `>=0.33.0 <2 || >=1.0.0-0 <2` — every release from `0.33.0` up to (not
+including) `2.0.0`, plus the 1.0 prereleases (`1.0.0-beta.x`, `1.0.0-rc.x`).
 
 - Drizzle `0.x` query-builder: guaranteed
 - Drizzle `0.x` relational query (RQB v1): `db.query` with SQL-compatible args
@@ -176,10 +177,13 @@ On Drizzle 1.0, paginate with the query-builder or with RQB v2
 ([`db.query` + `cursor.relations`](#drizzle-v1-dbquery)).
 
 If you can't migrate off `db._query` yet, pin `drizzle-orm` to the last version that still has it —
-`1.0.0-beta.22` works for every dialect:
+`1.0.0-beta.22` works for every dialect. Pin it **exactly**: a caret range like `^1.0.0-beta.22`
+also matches `1.0.0-rc.x`, so the next update would remove `db._query` again.
 
 ```sh
-npm install drizzle-orm@1.0.0-beta.22
+npm install --save-exact drizzle-orm@1.0.0-beta.22
+# pnpm add --save-exact drizzle-orm@1.0.0-beta.22
+# (package.json: "drizzle-orm": "1.0.0-beta.22")
 ```
 
 On those versions `db._query` accepts SQL, so pass the plain `cursor.orderBy` / `cursor.where()`
