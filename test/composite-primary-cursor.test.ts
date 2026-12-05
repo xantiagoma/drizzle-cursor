@@ -1,5 +1,5 @@
 import { generateCursor, parse, serialize } from "../src";
-import type { CursorConfig } from "../src";
+import type { Cursor, CursorConfig } from "../src";
 import { sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { PgDialect, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
@@ -92,8 +92,25 @@ describe("composite primaryCursor (array)", () => {
     expect(generateCursor({ primaryCursor }).orderBy).toHaveLength(2);
   });
 
-  test("an empty array throws a clear error", () => {
+  test("an empty array is a type error, and still throws at runtime (plain JS callers)", () => {
+    // @ts-expect-error primaryCursor needs at least one cursor
     expect(() => generateCursor({ primaryCursor: [] })).toThrow(/non-empty array/);
+  });
+
+  test("type: the array must be non-empty (checked by `pnpm run lint`)", () => {
+    const orgId = { key: "orgId", schema: memberships.orgId };
+    const userId = { key: "userId", schema: memberships.userId };
+
+    // A list built in a variable widens to `Cursor[]`, which may be empty: use `as const`…
+    const widened = [orgId, userId];
+    // @ts-expect-error `{...}[]` is not known to be non-empty
+    expect(() => generateCursor({ primaryCursor: widened })).not.toThrow();
+    const asConst = [orgId, userId] as const;
+    expect(generateCursor({ primaryCursor: asConst }).orderBy).toHaveLength(2);
+
+    // …or annotate it as a non-empty tuple.
+    const annotated: [Cursor, ...Cursor[]] = [orgId, userId];
+    expect(generateCursor({ primaryCursor: annotated }).orderBy).toHaveLength(2);
   });
 
   test("a SQL cursor inside the array makes relations.orderBy a callback (type and value)", () => {
