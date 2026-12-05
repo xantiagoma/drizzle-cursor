@@ -19,6 +19,11 @@ export type RelationsWhere = {
  * unified cursor type — which would fail when different columns are used as cursors.
  */
 export type CursorConfig<C extends Cursor = Cursor> = {
-  primaryCursor: C;
+  /**
+   * The unique tiebreaker that makes the sort deterministic — usually the primary key.
+   * For a composite primary key pass its columns in order, e.g.
+   * `[{ key: "orgId", schema: t.orgId }, { key: "id", schema: t.id }]` (must not be empty).
+   */
+  primaryCursor: C | ReadonlyArray<C>;
   cursors?: Array<C>;
 };

@@ -5,6 +5,7 @@ import {
 	encoder as _encoder,
 	serializer as _serializer,
 	isValidDateOrDateTimeString,
+	primaryCursorsOf,
 } from "./utils";
 
 /**
@@ -24,7 +25,7 @@ export function serialize<
 		return null;
 	}
 
-	const keys = [primaryCursor, ...cursors].map((cursor) => cursor.key);
+	const keys = [...primaryCursorsOf(primaryCursor), ...cursors].map((cursor) => cursor.key);
 	const item = keys.reduce(
 		(acc, key) => {
 			let value = data[key];

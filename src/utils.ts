@@ -1,5 +1,37 @@
 import "@total-typescript/ts-reset";
 
+import type { Cursor, CursorConfig } from "./types";
+
+/**
+ * `primaryCursor` is one cursor or, for a composite primary key, a non-empty list of them.
+ * Returns it as a list (throws on an empty array).
+ */
+export function primaryCursorsOf<C extends Cursor>(
+	primaryCursor: CursorConfig<C>["primaryCursor"],
+): C[] {
+	const isList = (value: C | ReadonlyArray<C>): value is ReadonlyArray<C> =>
+		Array.isArray(value);
+	const primaryCursors = isList(primaryCursor) ? [...primaryCursor] : [primaryCursor];
+	if (primaryCursors.length === 0) {
+		throw new TypeError(
+			"drizzle-cursor: `primaryCursor` must be a cursor or a non-empty array of cursors",
+		);
+	}
+	return primaryCursors;
+}
+
+/**
+ * Cursors in sort/filter order: `cursors` first, then the primary cursor(s) as tiebreaker.
+ * (Tokens list the primary cursor(s) first instead — see `serialize`/`parse` — so that
+ * tokens from single-`primaryCursor` configs stay byte-for-byte unchanged.)
+ */
+export function cursorsOf<C extends Cursor>({
+	primaryCursor,
+	cursors = [],
+}: CursorConfig<C>): C[] {
+	return [...cursors, ...primaryCursorsOf(primaryCursor)];
+}
+
 export function generateSubArrays<T>(arr: ReadonlyArray<T>): T[][] {
 	const subArrays: T[][] = [];
 	for (let i = 0; i < arr.length; i++) {

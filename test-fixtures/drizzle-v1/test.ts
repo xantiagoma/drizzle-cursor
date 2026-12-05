@@ -18,7 +18,12 @@ const items = pgTable("items", {
   rank: integer("rank").notNull(),
 });
 
-const relations = defineRelations({ users, items }, (r) => ({}));
+const memberships = pgTable("memberships", {
+  orgId: integer("org_id").notNull(),
+  userId: integer("user_id").notNull(),
+});
+
+const relations = defineRelations({ users, items, memberships }, (r) => ({}));
 
 async function main() {
   const client = new PGlite() as PgliteClient;
@@ -149,6 +154,58 @@ async function main() {
 
   // relations.orderBy is a function when SQL cursors are present
   assert.equal(typeof sqlCursor.relations.orderBy, "function");
+
+  /*************************************************
+   * COMPOSITE PRIMARY CURSOR (issue #19)          *
+   * primaryCursor: [orgId, userId]; walk all pages *
+   *************************************************/
+
+  await db.execute(
+    sql`create table memberships (org_id integer not null, user_id integer not null, primary key (org_id, user_id));`,
+  );
+  // Insert out of order so the result order comes from the cursor, not insertion.
+  for (const orgId of [3, 1, 2]) {
+    for (const userId of [4, 2, 3, 1]) {
+      await db.insert(memberships).values({ orgId, userId });
+    }
+  }
+  const expectedPairs = [1, 2, 3].flatMap((o) => [1, 2, 3, 4].map((u) => `${o}-${u}`));
+
+  const pkCursor = generateCursor({
+    primaryCursor: [
+      { key: "orgId", schema: memberships.orgId },
+      { key: "userId", schema: memberships.userId },
+    ],
+  });
+
+  const qbPairs: string[] = [];
+  let qbToken: string | null = null;
+  for (let page = 0; page < 10; page++) {
+    const rows = await db
+      .select()
+      .from(memberships)
+      .orderBy(...pkCursor.orderBy)
+      .where(pkCursor.where(qbToken))
+      .limit(5);
+    if (rows.length === 0) break;
+    qbPairs.push(...rows.map((r) => `${r.orgId}-${r.userId}`));
+    qbToken = pkCursor.serialize(rows.at(-1));
+  }
+  assert.deepEqual(qbPairs, expectedPairs);
+
+  const rqbPairs: string[] = [];
+  let rqbToken: string | null = null;
+  for (let page = 0; page < 10; page++) {
+    const rows = await db.query.memberships.findMany({
+      orderBy: pkCursor.relations.orderBy,
+      where: pkCursor.relations.where(rqbToken),
+      limit: 5,
+    });
+    if (rows.length === 0) break;
+    rqbPairs.push(...rows.map((r) => `${r.orgId}-${r.userId}`));
+    rqbToken = pkCursor.serialize(rows.at(-1));
+  }
+  assert.deepEqual(rqbPairs, expectedPairs);
 }
 
 main().catch((err) => {
