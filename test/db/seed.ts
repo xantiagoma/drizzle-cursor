@@ -8,7 +8,7 @@ import * as schema from "./schema";
 import Database from "better-sqlite3";
 const seed = async () => {
   const sqlite = new Database("db.db");
-  const db = drizzle(sqlite, { schema, logger: true });
+  const db = drizzle({ client: sqlite, schema, logger: true });
   type User = typeof schema.users.$inferInsert
   const users: User[] = [];
   for (let i = 0; i < 100; i++) {

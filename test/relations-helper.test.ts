@@ -20,9 +20,9 @@ describe("relations helper contract", () => {
       slug: "asc",
       id: "asc",
     });
-    expect(cursor.relations.where()).toBeUndefined();
-    expect(cursor.relations.where(null)).toBeUndefined();
-    expect(cursor.relations.where("")).toBeUndefined();
+    expect(cursor.relations.where()).toEqual({});
+    expect(cursor.relations.where(null)).toEqual({});
+    expect(cursor.relations.where("")).toEqual({});
   });
 
   test("builds relations where from object and token", () => {
@@ -63,16 +63,16 @@ describe("relations helper contract", () => {
     expect(cursor.relations.orderBy).toBeInstanceOf(Function);
     expect(cursor.relations.orderBy()).toEqual([asc(upperNameSql), asc(users.id)]);
 
-    expect(cursor.relations.where()).toBeUndefined();
-    expect(cursor.relations.where(null)).toBeUndefined();
+    expect(cursor.relations.where()).toEqual({});
+    expect(cursor.relations.where(null)).toEqual({});
 
     const result = cursor.relations.where({ id: 1, upperName: "ALICE" });
-    expect(result?.OR).toHaveLength(2);
-    expect(result?.OR.map((c) => c.RAW?.(undefined))).toEqual([
+    expect(result.OR).toHaveLength(2);
+    expect(result.OR?.map((c) => c.RAW?.(undefined))).toEqual([
       gt(upperNameSql, "ALICE"),
       eq(upperNameSql, "ALICE"),
     ]);
-    expect(result?.OR.map(({ RAW: _, ...rest }) => rest)).toEqual([
+    expect(result.OR?.map(({ RAW: _, ...rest }) => rest)).toEqual([
       {},
       { id: { gt: 1 } },
     ]);

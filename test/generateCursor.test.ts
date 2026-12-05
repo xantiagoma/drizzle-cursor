@@ -1559,9 +1559,9 @@ describe("generateCursor", () => {
         primaryCursor: primaryCursorASC,
         cursors: [slugCursorDefault],
       });
-      expect(cursor.relations.where()).toBeUndefined();
-      expect(cursor.relations.where(null)).toBeUndefined();
-      expect(cursor.relations.where("")).toBeUndefined();
+      expect(cursor.relations.where()).toEqual({});
+      expect(cursor.relations.where(null)).toEqual({});
+      expect(cursor.relations.where("")).toEqual({});
     });
 
     test("builds RQB v2 matrix for previous object", () => {
@@ -1876,8 +1876,8 @@ describe("generateCursor with SQL expression cursors", () => {
         primaryCursor: { key: "id", schema: table.id },
         cursors: [{ key: "fullName", sql: fullNameSql }],
       });
-      expect(cursor.relations.where()).toBeUndefined();
-      expect(cursor.relations.where(null)).toBeUndefined();
+      expect(cursor.relations.where()).toEqual({});
+      expect(cursor.relations.where(null)).toEqual({});
     });
 
     test("SQL-only primaryCursor: single RAW entry per OR clause", () => {
@@ -1885,8 +1885,8 @@ describe("generateCursor with SQL expression cursors", () => {
         primaryCursor: { key: "id", sql: sql`${table.id}`, order: "ASC" },
       });
       const result = cursor.relations.where({ id: 5 });
-      expect(result?.OR).toHaveLength(1);
-      expect(result?.OR.map((c) => c.RAW?.(undefined))).toEqual([
+      expect(result.OR).toHaveLength(1);
+      expect(result.OR?.map((c) => c.RAW?.(undefined))).toEqual([
         gt(sql`${table.id}`, 5),
       ]);
     });
@@ -1897,12 +1897,12 @@ describe("generateCursor with SQL expression cursors", () => {
         cursors: [{ key: "fullName", sql: fullNameSql, order: "ASC" }],
       });
       const result = cursor.relations.where({ id: 1, fullName: "John Smith" });
-      expect(result?.OR).toHaveLength(2);
-      expect(result?.OR.map((c) => c.RAW?.(undefined))).toEqual([
+      expect(result.OR).toHaveLength(2);
+      expect(result.OR?.map((c) => c.RAW?.(undefined))).toEqual([
         gt(fullNameSql, "John Smith"),
         eq(fullNameSql, "John Smith"),
       ]);
-      expect(result?.OR.map(({ RAW: _, ...rest }) => rest)).toEqual([
+      expect(result.OR?.map(({ RAW: _, ...rest }) => rest)).toEqual([
         {},
         { id: { gt: 1 } },
       ]);
@@ -1914,12 +1914,12 @@ describe("generateCursor with SQL expression cursors", () => {
         cursors: [{ key: "upperLastName", sql: upperLastNameSql, order: "DESC" }],
       });
       const result = cursor.relations.where({ id: 1, upperLastName: "SMITH" });
-      expect(result?.OR).toHaveLength(2);
-      expect(result?.OR.map((c) => c.RAW?.(undefined))).toEqual([
+      expect(result.OR).toHaveLength(2);
+      expect(result.OR?.map((c) => c.RAW?.(undefined))).toEqual([
         lt(upperLastNameSql, "SMITH"),
         eq(upperLastNameSql, "SMITH"),
       ]);
-      expect(result?.OR.map(({ RAW: _, ...rest }) => rest)).toEqual([
+      expect(result.OR?.map(({ RAW: _, ...rest }) => rest)).toEqual([
         {},
         { id: { gt: 1 } },
       ]);
@@ -1938,8 +1938,8 @@ describe("generateCursor with SQL expression cursors", () => {
         fullName: "John Smith",
         upperLastName: "SMITH",
       });
-      expect(result?.OR).toHaveLength(3);
-      expect(result?.OR.map((c) => c.RAW?.(undefined))).toEqual([
+      expect(result.OR).toHaveLength(3);
+      expect(result.OR?.map((c) => c.RAW?.(undefined))).toEqual([
         gt(fullNameSql, "John Smith"),
         and(eq(fullNameSql, "John Smith"), lt(upperLastNameSql, "SMITH")),
         and(eq(fullNameSql, "John Smith"), eq(upperLastNameSql, "SMITH"), gt(sql`${table.id}`, 1)),
@@ -1959,13 +1959,13 @@ describe("generateCursor with SQL expression cursors", () => {
         lastName: "Smith",
         firstNameLength: 4,
       });
-      expect(result?.OR).toHaveLength(3);
-      expect(result?.OR.map((c) => c.RAW?.(undefined))).toEqual([
+      expect(result.OR).toHaveLength(3);
+      expect(result.OR?.map((c) => c.RAW?.(undefined))).toEqual([
         undefined,           // clause 0: schema only, no RAW
         gt(lengthSql, 4),    // clause 1: SQL length gt
         eq(lengthSql, 4),    // clause 2: SQL length eq
       ]);
-      expect(result?.OR.map(({ RAW: _, ...rest }) => rest)).toEqual([
+      expect(result.OR?.map(({ RAW: _, ...rest }) => rest)).toEqual([
         { lastName: { gt: "Smith" } },
         { lastName: { eq: "Smith" } },
         { lastName: { eq: "Smith" }, id: { gt: 1 } },
@@ -1980,12 +1980,13 @@ describe("generateCursor with SQL expression cursors", () => {
       const token = cursor.serialize({ id: 7, fullName: "Bob Jones" });
       const fromObject = cursor.relations.where({ id: 7, fullName: "Bob Jones" });
       const fromToken = cursor.relations.where(token);
+      expect(fromObject.OR).toHaveLength(2);
       // Functions can't be deep-equal; compare RAW outputs and schema fields separately
-      expect(fromToken?.OR.map((c) => c.RAW?.(undefined))).toEqual(
-        fromObject?.OR.map((c) => c.RAW?.(undefined)),
+      expect(fromToken.OR?.map((c) => c.RAW?.(undefined))).toEqual(
+        fromObject.OR?.map((c) => c.RAW?.(undefined)),
       );
-      expect(fromToken?.OR.map(({ RAW: _, ...rest }) => rest)).toEqual(
-        fromObject?.OR.map(({ RAW: _, ...rest }) => rest),
+      expect(fromToken.OR?.map(({ RAW: _, ...rest }) => rest)).toEqual(
+        fromObject.OR?.map(({ RAW: _, ...rest }) => rest),
       );
     });
 

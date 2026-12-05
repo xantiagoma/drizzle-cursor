@@ -45,7 +45,7 @@ const schema = {
 
 const client = new PGlite();
 
-export const db = drizzle(client, { schema, logger: true });
+export const db = drizzle({ client, schema, logger: true });
 const migrationsFolder = path.join(__dirname, "example.pg/migrations");
 
 async function main() {

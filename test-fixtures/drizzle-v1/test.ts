@@ -22,11 +22,7 @@ const relations = defineRelations({ users, items }, (r) => ({}));
 
 async function main() {
   const client = new PGlite() as PgliteClient;
-  const db = drizzle({
-    client,
-    schema: { users, items },
-    relations,
-  });
+  const db = drizzle({ client, relations });
 
   await db.execute(
     sql`create table users (id integer generated always as identity primary key, slug text not null);`,
@@ -67,31 +63,11 @@ async function main() {
   assert.equal(queryBuilderPage2.length, 5);
   assert.equal(queryBuilderPage2[0]?.slug, "slug-06");
 
-  /************
-   * QUERY V1 *
-   ************/
-
-  const queryV1Page1 = await db._query.users.findMany({
-    orderBy: cursor.orderBy,
-    where: cursor.where(),
-    limit: 5,
-  });
-
-  assert.equal(queryV1Page1.length, 5);
-  assert.equal(queryV1Page1[0].slug, "slug-01");
-
-  const queryV1Page2 = await db._query.users.findMany({
-    orderBy: cursor.orderBy,
-    where: cursor.where(queryV1Page1.at(-1)),
-    limit: 5,
-  });
-
-  assert.equal(queryV1Page2.length, 5);
-  assert.equal(queryV1Page2[0]?.slug, "slug-06");
-
-  /************
-   * QUERY V2 *
-   ************/
+  /*****************************************************************
+   * QUERY V2 (db.query)                                           *
+   * RQB v1 (db._query) was removed in drizzle-orm 1.0.0-rc.x —    *
+   * see "Drizzle 1.0 RC and db._query" in the README.             *
+   *****************************************************************/
 
   const queryV2Page1 = await db.query.users.findMany({
     orderBy: cursor.relations.orderBy,
@@ -170,29 +146,6 @@ async function main() {
   assert.equal(sqlQbPage2[0]?.firstName, "epsilon");
   assert.equal(sqlQbPage2[1]?.firstName, "gamma");
   assert.equal(sqlQbPage2[2]?.firstName, "zeta");
-
-  /****************************
-   * QUERY V1 + SQL CURSOR     *
-   * db._query accepts SQL WHERE
-   ****************************/
-
-  const sqlV1Page1 = await db._query.items.findMany({
-    orderBy: sqlCursor.orderBy,
-    where: sqlCursor.where(),
-    limit: 3,
-  });
-
-  assert.equal(sqlV1Page1.length, 3);
-  assert.equal(sqlV1Page1[0]?.firstName, "beta");
-
-  const sqlV1Page2 = await db._query.items.findMany({
-    orderBy: sqlCursor.orderBy,
-    where: sqlCursor.where(sqlCursor.serialize(sqlQbPage1.at(-1))),
-    limit: 3,
-  });
-
-  assert.equal(sqlV1Page2.length, 3);
-  assert.equal(sqlV1Page2[0]?.firstName, "epsilon");
 
   // relations.orderBy is a function when SQL cursors are present
   assert.equal(typeof sqlCursor.relations.orderBy, "function");

@@ -6,8 +6,8 @@
     "test": "tsx test.ts"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.2.3",
+    "@electric-sql/pglite": "^0.6.1",
     "drizzle-cursor": "workspace:*",
-    "drizzle-orm": "beta"
+    "drizzle-orm": "1.0.0-rc.6"
   }
 }

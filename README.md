@@ -31,10 +31,14 @@ npm install drizzle-cursor
 
 ## Compatibility
 
+Peer range: `drizzle-orm >=0.33.0 <2`, including 1.0 prereleases (`1.0.0-beta.x`, `1.0.0-rc.x`).
+
 - Drizzle `0.x` query-builder: guaranteed
 - Drizzle `0.x` relational query (RQB v1): `db.query` with SQL-compatible args
-- Drizzle `1.0.0-beta.x` query-builder: guaranteed
-- Drizzle `1.0.0-beta.x` RQB v1 (`db._query`) and RQB v2 (`db.query`): supported
+- Drizzle `1.0.0-rc.x` / `1.0.0-beta.x` query-builder: guaranteed
+- Drizzle `1.0.0-rc.x` / `1.0.0-beta.x` RQB v2 (`db.query`): supported via `cursor.relations`
+- Drizzle `1.0` RQB v1 (`db._query`): **removed by Drizzle in the RC** — see
+  [Drizzle 1.0 RC and `db._query`](#drizzle-10-rc-and-db_query)
 
 Notes:
 
@@ -158,30 +162,39 @@ const page2V0 = await db.query.users.findMany({
 });
 ```
 
-#### Drizzle v1 (`db._query`) legacy
+#### Drizzle 1.0 RC and `db._query`
+
+Drizzle removed RQB v1 (`db._query`) during the 1.0 release candidates, one dialect at a time:
+
+| Dialect    | `db._query` removed in | Last version that still has it |
+| ---------- | ---------------------- | ------------------------------ |
+| PostgreSQL | `1.0.0-rc.1`           | `1.0.0-beta.22`                |
+| MySQL      | `1.0.0-rc.3`           | `1.0.0-rc.2`                   |
+| SQLite     | `1.0.0-rc.4`           | `1.0.0-rc.3`                   |
+
+On Drizzle 1.0, paginate with the query-builder or with RQB v2
+([`db.query` + `cursor.relations`](#drizzle-v1-dbquery)).
+
+If you can't migrate off `db._query` yet, pin `drizzle-orm` to the last version that still has it —
+`1.0.0-beta.22` works for every dialect:
+
+```sh
+npm install drizzle-orm@1.0.0-beta.22
+```
+
+On those versions `db._query` accepts SQL, so pass the plain `cursor.orderBy` / `cursor.where()`
+exactly like Drizzle v0's `db.query` above:
 
 ```ts
-const page1V1 = await db._query.users.findMany({
-  columns: {
-    lastName: true,
-    firstName: true,
-    middleName: true,
-    id: true,
-  },
+const page1 = await db._query.users.findMany({
   orderBy: cursor.orderBy,
   where: cursor.where(),
   limit: page_size,
 });
 
-const page2V1 = await db._query.users.findMany({
-  columns: {
-    lastName: true,
-    firstName: true,
-    middleName: true,
-    id: true,
-  },
+const page2 = await db._query.users.findMany({
   orderBy: cursor.orderBy,
-  where: cursor.where(cursor.serialize(page1V1.at(-1))),
+  where: cursor.where(cursor.serialize(page1.at(-1))),
   limit: page_size,
 });
 ```
@@ -215,6 +228,12 @@ const page2V2 = await db.query.users.findMany({
   limit: page_size,
 });
 ```
+
+> [!NOTE]
+>
+> On the first page `cursor.relations.where()` returns `{}` (an empty filter), not `undefined`:
+> Drizzle `>= 1.0.0-rc.5` throws on `findMany({ where: undefined })`. `{}` adds no `WHERE` clause on
+> every Drizzle 1.0 version.
 
 ## where
 
@@ -427,7 +446,9 @@ const page1 = await db.query.users.findMany({
 > `cursor.relations.where()` with SQL expression cursors produces `{ RAW: ... }` conditions
 > that work correctly in RQB v2 when the SQL expression does **not** reference the table through
 > Drizzle's aliased context. For full portability across all query modes, prefer the query-builder
-> path (`cursor.where()`) or RQB v1 (`db._query`) when paginating by SQL expressions.
+> path (`cursor.where()`) when paginating by SQL expressions. (RQB v1 `db._query` also works, but
+> only on Drizzle versions that still ship it — see
+> [Drizzle 1.0 RC and `db._query`](#drizzle-10-rc-and-db_query).)
 
 ### Named types
 
