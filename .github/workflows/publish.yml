@@ -7,8 +7,7 @@ name: Publish
 # Auth is npm trusted publishing (OIDC): no NPM_TOKEN secret. The trust is configured on npmjs.com
 # for this repo and this workflow file
 # (`npm trust github drizzle-cursor --repo xantiagoma/drizzle-cursor --file publish.yml --allow-publish`),
-# and needs
-# npm >= 11.5.1 (Node 24 ships it).
+# and needs npm >= 11.5.1 (Node 24 ships it).
 #
 # Re-publish an existing tag (e.g. after a failed publish): run this workflow manually with `tag`
 # set — `gh workflow run publish.yml -f tag=v0.7.2`.
