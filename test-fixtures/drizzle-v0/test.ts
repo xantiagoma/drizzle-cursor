@@ -17,6 +17,11 @@ const items = pgTable("items", {
   rank: integer("rank").notNull(),
 });
 
+const memberships = pgTable("memberships", {
+  orgId: integer("org_id").notNull(),
+  userId: integer("user_id").notNull(),
+});
+
 async function main() {
   const client = new PGlite() as unknown as PgliteClient;
   const db = drizzle({
@@ -173,6 +178,44 @@ async function main() {
 
   assert.equal(sqlV1Page2.length, 3);
   assert.equal(sqlV1Page2[0]?.firstName, "epsilon");
+
+  /*************************************************
+   * COMPOSITE PRIMARY CURSOR (issue #19)          *
+   * primaryCursor: [orgId, userId]; walk all pages *
+   *************************************************/
+
+  await db.execute(
+    sql`create table memberships (org_id integer not null, user_id integer not null, primary key (org_id, user_id));`,
+  );
+  // Insert out of order so the result order comes from the cursor, not insertion.
+  for (const orgId of [3, 1, 2]) {
+    for (const userId of [4, 2, 3, 1]) {
+      await db.insert(memberships).values({ orgId, userId });
+    }
+  }
+  const expectedPairs = [1, 2, 3].flatMap((o) => [1, 2, 3, 4].map((u) => `${o}-${u}`));
+
+  const pkCursor = generateCursor({
+    primaryCursor: [
+      { key: "orgId", schema: memberships.orgId },
+      { key: "userId", schema: memberships.userId },
+    ],
+  });
+
+  const qbPairs: string[] = [];
+  let qbToken: string | null = null;
+  for (let page = 0; page < 10; page++) {
+    const rows = await db
+      .select()
+      .from(memberships)
+      .orderBy(...pkCursor.orderBy)
+      .where(pkCursor.where(qbToken))
+      .limit(5);
+    if (rows.length === 0) break;
+    qbPairs.push(...rows.map((r) => `${r.orgId}-${r.userId}`));
+    qbToken = pkCursor.serialize(rows.at(-1));
+  }
+  assert.deepEqual(qbPairs, expectedPairs);
 }
 
 main().catch((err) => {

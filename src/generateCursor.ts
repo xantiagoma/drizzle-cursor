@@ -2,6 +2,7 @@ import { SQL, and, asc, desc, eq, gt, lt, or } from "drizzle-orm";
 
 import type { Cursor, CursorConfig, RelationsOrderBy, RelationsWhere, SQLCursor } from "./types";
 import {
+  cursorsOf,
   generateSubArrays,
   isValidDateOrDateTimeString,
   decoder as _decoder,
@@ -20,8 +21,11 @@ import { serialize as _serialize } from "./serialize";
 
 type CursorIsSql<C extends Cursor> = C extends SQLCursor ? true : false;
 
+// `primaryCursor` is a single cursor or (composite primary key) a list of them.
+type PrimaryCursorOf<P> = P extends ReadonlyArray<infer E> ? E : P;
+
 type ConfigHasSqlCursor<C extends CursorConfig> =
-  true extends CursorIsSql<C["primaryCursor"]>
+  true extends CursorIsSql<Extract<PrimaryCursorOf<C["primaryCursor"]>, Cursor>>
     ? true
     : C["cursors"] extends Array<Cursor>
       ? true extends CursorIsSql<C["cursors"][number]>
@@ -87,7 +91,6 @@ export const generateCursor = <C extends CursorConfig>(
     serialize?: typeof _serialize;
   }
 ) => {
-  const { cursors = [], primaryCursor } = config;
   const {
     decoder = _decoder,
     encoder = _encoder,
@@ -97,7 +100,7 @@ export const generateCursor = <C extends CursorConfig>(
     serialize = _serialize,
   } = options ?? {};
 
-  const allCursors = [...cursors, primaryCursor];
+  const allCursors = cursorsOf(config);
   const orderBy: Array<SQL> = [];
   const relationsOrderBy: RelationsOrderBy = {};
 

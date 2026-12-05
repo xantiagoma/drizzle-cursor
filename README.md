@@ -457,6 +457,25 @@ const page1 = await db.query.users.findMany({
 > only on Drizzle versions that still ship it — see
 > [Drizzle 1.0 RC and `db._query`](#drizzle-10-rc-and-db_query).)
 
+### Composite primary keys
+
+`primaryCursor` is the unique tiebreaker that makes the order deterministic. When a table's primary
+key spans several columns, pass them as an array, in order:
+
+```ts
+const cursor = generateCursor({
+  cursors: [{ key: "createdAt", schema: memberships.createdAt, order: "DESC" }],
+  primaryCursor: [
+    { key: "orgId", schema: memberships.orgId },
+    { key: "userId", schema: memberships.userId },
+  ],
+});
+// ORDER BY created_at DESC, org_id ASC, user_id ASC
+```
+
+Every key must be present in the selected rows (and is included in tokens). A single
+`primaryCursor` object keeps working exactly as before, including the tokens it produces.
+
 ### Named types
 
 `TableCursor` and `SQLCursor` are exported for user-facing type annotations:

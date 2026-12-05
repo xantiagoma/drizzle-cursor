@@ -5,6 +5,7 @@ import {
 	decoder as _decoder,
 	parser as _parser,
 	isValidDateOrDateTimeString,
+	primaryCursorsOf,
 } from "./utils";
 
 /**
@@ -24,7 +25,7 @@ export function parse<
 		return null;
 	}
 
-	const keys = [primaryCursor, ...cursors].map((cursor) => cursor.key);
+	const keys = [...primaryCursorsOf(primaryCursor), ...cursors].map((cursor) => cursor.key);
 	const data = parser(decoder(cursor)) as T;
 
 	const item = keys.reduce(
