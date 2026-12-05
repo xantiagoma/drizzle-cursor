@@ -114,6 +114,9 @@ const page2 = await db
   .limit(page_size);
 ```
 
+The record can come back from JSON (an API response, a server action…): ISO date strings are turned
+back into `Date` for date-mode columns (`timestamp`, `date`, `datetime`, SQLite `integer` timestamps).
+
 or a token from the last item (useful to send to FE)
 
 #### With token
