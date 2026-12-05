@@ -27,7 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        drizzle-version: ["0.45.2", "beta"]
+        # 0.33.0 = peer-range floor, 0.45.4 = latest stable, rc = latest 1.0 release candidate
+        drizzle-version: ["0.33.0", "0.45.4", "rc"]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -31,11 +31,14 @@ The `publish.yml` workflow triggers on `v*` tags and publishes to npm.
 Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — there is
 **no `NPM_TOKEN` secret**. GitHub Actions mints a short-lived OIDC token, so nothing can expire.
 
-One-time setup on npm (already done; needed again only if the repo or workflow file is renamed):
+One-time setup on npm (needed again only if the repo or workflow file is renamed):
 
 ```sh
-npm trust github drizzle-cursor --repo xantiagoma/drizzle-cursor --file publish.yml
+npm trust github drizzle-cursor --repo xantiagoma/drizzle-cursor --file publish.yml --allow-publish
 ```
+
+Recent npm versions require a permission flag: `--allow-publish` lets this workflow run `npm publish`
+(`--allow-stage-publish` is only for npm's staged-publish flow, which this repo doesn't use).
 
 or via npmjs.com → the `drizzle-cursor` package → **Settings** → **Trusted Publisher** → GitHub Actions
 (repo `xantiagoma/drizzle-cursor`, workflow `publish.yml`). This needs npm >= 11.5.1, which Node 24 ships

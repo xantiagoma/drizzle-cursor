@@ -127,13 +127,15 @@ export const generateCursor = <C extends CursorConfig>(
 
   const relations: {
     orderBy: RelationsOrderByFor<C>;
-    where: (lastPreviousItemData?: Record<string, unknown> | string | null) => { OR: RelationsWhere[] } | undefined;
+    where: (lastPreviousItemData?: Record<string, unknown> | string | null) => { OR?: RelationsWhere[] };
   } = {
     // Cast is safe: hasSqlCursor mirrors the compile-time ConfigHasSqlCursor<C> check
     orderBy: (hasSqlCursor ? (() => orderBy) : relationsOrderBy) as RelationsOrderByFor<C>,
+    // First page returns `{}` (an empty filter), not `undefined`: drizzle-orm >= 1.0.0-rc.5
+    // throws on `findMany({ where: undefined })`, while `{}` renders no WHERE on every 1.0 version.
     where: (lastPreviousItemData?: Record<string, unknown> | string | null) => {
       if (!lastPreviousItemData) {
-        return undefined;
+        return {};
       }
 
       const data =
@@ -142,7 +144,7 @@ export const generateCursor = <C extends CursorConfig>(
           : lastPreviousItemData;
 
       if (!data) {
-        return undefined;
+        return {};
       }
 
       const matrix = generateSubArrays(allCursors);

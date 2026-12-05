@@ -22,7 +22,7 @@ const schema = {
 
 const sqlite = new Database(":memory:");
 
-export const db = drizzle(sqlite, { schema, logger: true });
+export const db = drizzle({ client: sqlite, schema, logger: true });
 const migrationsFolder = path.join(__dirname, "example.sqlite/migrations");
 
 async function main() {

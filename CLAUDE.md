@@ -67,4 +67,17 @@ test-fixtures/
 - Supports query-builder, RQB v1, and RQB v2 APIs
 - Custom serialization via parser/serializer/encoder/decoder options
 - SQL expression cursors via `sql` field instead of `schema`
-- `drizzle-orm >= 0.33.0 < 2` as peer dependency
+- Peer dependency `drizzle-orm >=0.33.0 <2 || >=1.0.0-0 <2`. The second half is required:
+  semver ranges skip prereleases unless a comparator shares their `major.minor.patch`, so without
+  it `1.0.0-beta.x` / `1.0.0-rc.x` fail the peer check (npm ERESOLVE). `>=0.33.0-0 <2` does NOT work.
+- `cursor.relations.where()` returns `{}` (not `undefined`) on the first page — drizzle
+  `>= 1.0.0-rc.5` throws on `findMany({ where: undefined })`.
+
+## Drizzle versions in tests
+
+- Root devDependency `drizzle-orm` (latest stable) is what `pnpm run lint` type-checks against.
+- CI `unit-matrix` runs vitest on the peer floor (`0.33.0`), latest stable, and the `rc` dist-tag.
+- `test-fixtures/drizzle-v1` pins an **exact** RC version. Drizzle publishes commit builds like
+  `1.0.0-rc.5-ab785fc`, which semver sorts *above* `1.0.0-rc.6` (alphanumeric > numeric
+  identifier), so a `^1.0.0-rc.x` range resolves to a random commit build.
+- The pnpm lockfile is v9: run pnpm via `corepack pnpm@9 …` if your global pnpm is newer.

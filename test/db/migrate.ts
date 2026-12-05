@@ -7,7 +7,7 @@ import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 
 const runMigrate = async () => {
   const sqlite = new Database("db.db");
-  const db: BetterSQLite3Database = drizzle(sqlite);
+  const db: BetterSQLite3Database = drizzle({ client: sqlite });
 
   console.log("⏳ Running migrations...");
 
