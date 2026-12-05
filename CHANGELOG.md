@@ -1,5 +1,17 @@
 # drizzle-cursor
 
+## v0.7.4
+
+[compare changes](https://github.com/xantiagoma/drizzle-cursor/compare/v0.7.3...v0.7.4)
+
+### 🩹 Fixes
+
+- Accept ISO date strings in cursor.where() for date columns ([#41](https://github.com/xantiagoma/drizzle-cursor/pull/41))
+
+### ❤️ Contributors
+
+- Santiago Montoya A. ([@xantiagoma](https://github.com/xantiagoma))
+
 ## v0.7.3
 
 [compare changes](https://github.com/xantiagoma/drizzle-cursor/compare/v0.7.2...v0.7.3)
