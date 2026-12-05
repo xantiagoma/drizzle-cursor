@@ -20,6 +20,7 @@
 - Suppress browser open on release (--no-open) ([11c44f3](https://github.com/xantiagoma/drizzle-cursor/commit/11c44f3))
 - Skip GitHub Release if already exists ([eb6bbfa](https://github.com/xantiagoma/drizzle-cursor/commit/eb6bbfa))
 - Support drizzle-orm 1.0 release candidates ([#40](https://github.com/xantiagoma/drizzle-cursor/pull/40))
+- Add `repository`/`homepage`/`bugs` to package.json (required for npm provenance)
 
 ### 🤖 CI
 

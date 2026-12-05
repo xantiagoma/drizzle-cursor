@@ -42,6 +42,14 @@
   ],
   "author": "Santiago Montoya <xantiagoma@gmail.com>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xantiagoma/drizzle-cursor.git"
+  },
+  "homepage": "https://github.com/xantiagoma/drizzle-cursor#readme",
+  "bugs": {
+    "url": "https://github.com/xantiagoma/drizzle-cursor/issues"
+  },
   "peerDependencies": {
     "drizzle-orm": ">=0.33.0 <2 || >=1.0.0-0 <2"
   },

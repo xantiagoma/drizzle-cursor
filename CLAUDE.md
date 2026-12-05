@@ -39,6 +39,9 @@ Always keep `--no-github` on changelogen (it's in the `release` script): otherwi
 browser "new release" page, and publishing it tags the *pre-release* commit and triggers a doomed
 publish of the old version. `pnpm run test` is vitest in watch mode; use `pnpm exec vitest run`.
 
+Keep `repository.url` in package.json pointing at `github.com/xantiagoma/drizzle-cursor`:
+`npm publish --provenance` fails with E422 if it doesn't match the repo that built the package.
+
 ## Commit Convention
 
 ```
