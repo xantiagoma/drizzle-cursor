@@ -12,7 +12,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsup src/index.ts --format cjs,esm --dts",
-    "release": "changelogen --release --push --no-open",
+    "release": "changelogen --release --push --no-open --no-github",
     "changelog": "changelogen",
     "lint": "tsc",
     "test": "vitest",
@@ -53,6 +53,7 @@
     "@types/node": "^20.11.17",
     "base-x": "^4.0.0",
     "better-sqlite3": "^9.4.1",
+    "changelogen": "^0.6.2",
     "dayjs": "^1.11.13",
     "dotenv": "^16.4.4",
     "drizzle-kit": "^0.20.14",

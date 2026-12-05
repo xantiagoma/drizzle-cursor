@@ -15,16 +15,19 @@ Uses [changelogen](https://github.com/unjs/changelogen) — auto-generates chang
 
 ```sh
 # 1. Make sure everything passes
-pnpm run lint && pnpm run test && pnpm run build
+pnpm run lint && pnpm exec vitest run && pnpm run build
 
-# 2. Release (bumps version, updates CHANGELOG.md, creates git tag)
+# 2. Release: bumps version, updates CHANGELOG.md, commits, tags, and pushes
 pnpm run release
-
-# 3. Push to trigger CI publish
-git push origin main --follow-tags
 ```
 
-The `publish.yml` workflow triggers on `v*` tags and publishes to npm.
+The pushed `v*` tag triggers `publish.yml`, which publishes to npm **and creates the GitHub Release**
+(`gh release create --generate-notes`) — nothing to do by hand.
+
+`pnpm run release` passes `--no-github` to changelogen on purpose: without it, and with no
+`GITHUB_TOKEN`/`GH_TOKEN` in the environment (`gh` keeps its token in the keychain), changelogen opens a
+"new release" page in the browser. Clicking Publish there creates the tag on the current `main`
+*before* the release commit is pushed, which triggers a publish of the old version (npm rejects it).
 
 ### npm authentication (trusted publishing)
 
@@ -55,7 +58,7 @@ gh workflow run publish.yml -f tag=v0.7.2
 ### Quick one-liner
 
 ```sh
-pnpm run lint && pnpm run test && pnpm run release && git push origin main --follow-tags
+pnpm run lint && pnpm exec vitest run && pnpm run build && pnpm run release
 ```
 
 ### Commit message format
