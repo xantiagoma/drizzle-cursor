@@ -476,6 +476,18 @@ const cursor = generateCursor({
 Every key must be present in the selected rows (and is included in tokens). A single
 `primaryCursor` object keeps working exactly as before, including the tokens it produces.
 
+The array must have at least one cursor, and the type enforces it. Written inline it just works; if
+you build the list in a variable first, use `as const` (or type it as `[Cursor, ...Cursor[]]`), since
+a plain `Cursor[]` could be empty:
+
+```ts
+const primaryCursor = [
+  { key: "orgId", schema: memberships.orgId },
+  { key: "userId", schema: memberships.userId },
+] as const;
+generateCursor({ primaryCursor });
+```
+
 ### Named types
 
 `TableCursor` and `SQLCursor` are exported for user-facing type annotations:
