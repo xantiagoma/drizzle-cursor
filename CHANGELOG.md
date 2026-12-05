@@ -1,5 +1,21 @@
 # drizzle-cursor
 
+## v0.8.0
+
+[compare changes](https://github.com/xantiagoma/drizzle-cursor/compare/v0.7.4...v0.8.0)
+
+### 🚀 Enhancements
+
+- Support composite primary keys in primaryCursor ([#42](https://github.com/xantiagoma/drizzle-cursor/pull/42))
+
+### 🩹 Fixes
+
+- Require at least one cursor in a primaryCursor array (type) ([#43](https://github.com/xantiagoma/drizzle-cursor/pull/43))
+
+### ❤️ Contributors
+
+- Santiago Montoya A. ([@xantiagoma](https://github.com/xantiagoma))
+
 ## v0.7.4
 
 [compare changes](https://github.com/xantiagoma/drizzle-cursor/compare/v0.7.3...v0.7.4)
