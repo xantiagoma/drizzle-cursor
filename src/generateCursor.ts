@@ -3,6 +3,7 @@ import { SQL, and, asc, desc, eq, gt, lt, or } from "drizzle-orm";
 import type { Cursor, CursorConfig, RelationsOrderBy, RelationsWhere, SQLCursor } from "./types";
 import {
   generateSubArrays,
+  isValidDateOrDateTimeString,
   decoder as _decoder,
   encoder as _encoder,
   parser as _parser,
@@ -112,6 +113,28 @@ export const generateCursor = <C extends CursorConfig>(
     return schema;
   };
 
+  // Date-mode columns report `dataType` "date" (drizzle 0.x) or "object date" (drizzle 1.0).
+  const isDateColumn = (schema: unknown): boolean => {
+    const dataType = isColumn(schema) ? (schema as { dataType?: unknown }).dataType : undefined;
+    return dataType === "date" || dataType === "object date";
+  };
+
+  // A last row that went through JSON (API response, server action, tRPC without superjson…)
+  // carries dates as ISO strings; drizzle would call `.toISOString()` on them for date-mode
+  // columns and throw. Turn them back into Dates. Tokens are already handled by `parse()`.
+  const cursorValue = (cursor: (typeof allCursors)[number], data: Record<string, unknown>) => {
+    const value = data[cursor.key];
+    if (
+      !("sql" in cursor) &&
+      typeof value === "string" &&
+      isDateColumn(cursor.schema) &&
+      isValidDateOrDateTimeString(value)
+    ) {
+      return new Date(value);
+    }
+    return value;
+  };
+
   for (const cursor of allCursors) {
     const { order = "ASC", key } = cursor;
     const fn = order === "ASC" ? asc : desc;
@@ -165,9 +188,10 @@ export const generateCursor = <C extends CursorConfig>(
               lastValue ? fn(cursor.sql, data[key]) : eq(cursor.sql, data[key]),
             );
           } else {
+            const value = cursorValue(cursor, data);
             clause[key] = lastValue
-              ? { [order === "ASC" ? "gt" : "lt"]: data[key] }
-              : { eq: data[key] };
+              ? { [order === "ASC" ? "gt" : "lt"]: value }
+              : { eq: value };
           }
         }
 
@@ -212,7 +236,8 @@ export const generateCursor = <C extends CursorConfig>(
           const { order = "ASC", key } = cursor;
           const fn = order === "ASC" ? gt : lt;
           const col = "sql" in cursor ? cursor.sql : assertColumn(cursor.schema, key);
-          const whereSql = !lastValue ? eq(col, data[key]) : fn(col, data[key]);
+          const value = cursorValue(cursor, data);
+          const whereSql = !lastValue ? eq(col, value) : fn(col, value);
           ands.push(whereSql);
         }
         const _and = and(...ands);
