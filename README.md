@@ -511,6 +511,7 @@ Maintainers: release and prerelease workflow lives in `CONTRIBUTING.md`.
 ## See Also
 
 - [drizzle-audit](https://github.com/xantiagoma/drizzle-audit) — Configurable audit logging for Drizzle ORM (by the same author)
+- [@xtandard/events](https://github.com/xantiagoma/xtandard-events) — Event tracking and product analytics on your Drizzle Postgres or SQLite database (by the same author)
 
 ## License
 
